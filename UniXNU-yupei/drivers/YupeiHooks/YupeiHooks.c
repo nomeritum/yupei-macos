@@ -30,3 +30,10 @@ native_exit_trace(int pid, const char *name, int status)
 	(void)name;
 	(void)status;
 }
+
+// CPU sleep and idle hook pointers. The Pad 6S Pro kernel calls them through its own XNU patches,
+// which this board does not carry, so XNU keeps its stock WFI idle and never calls these.
+typedef void *yupei_cpu_id_t;
+void (*arm64_platform_sleep_hook)(int boot_cpu) = 0;
+int (*arm64_platform_idle_enter_hook)(yupei_cpu_id_t cpu_id, int no_local_timer, int (*wake_pending)(void)) = 0;
+void (*arm64_platform_idle_resume_hook)(yupei_cpu_id_t cpu_id) = 0;
