@@ -34,6 +34,14 @@ jobs:
           ./unixnu defconfig yupei_macos_defconfig -D ../UniXNU-yupei
           ./unixnu fetch -D ../UniXNU-yupei
           ./unixnu build kernel -D ../UniXNU-yupei --skip-prelink
+      - name: Show errors
+        if: failure()
+        run: |
+          for f in $(find UniXNU/out/yupei -path '*/logs/*.log'); do
+            echo "=== $f"
+            grep -nE "error:|Undefined symbols|\\*\\*\\* |Traceback|Error:|requires|not found" "$f" | cut -c1-400 | head -60
+            tail -25 "$f" | cut -c1-400
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
