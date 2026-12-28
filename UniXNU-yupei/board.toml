@@ -1,0 +1,85 @@
+# Xiaomi Pad 8 (yupei) macOS board description. DRAFT, not buildable or bootable yet.
+schema_version = 2
+
+[board]
+name = "yupei"
+soc = "SM8735"
+soc_source = "sm8735"
+os_profile = "macos-27.3-26C5035r"
+description = "Xiaomi Pad 8"
+kit = "yupei"
+example = false
+
+[components]
+include = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "SoftwareAES"]
+
+[kernel]
+defconfig = "yupei_macos_defconfig"
+config_fragments = ["arch:configs/common.config", "soc:configs/sm8735.config", "os:configs/macos.config"]
+patch_series = ["arch:patches/xnu/series", "soc:patches/xnu/series", "os:patches/xnu/series"]
+archives = ["build-corecrypto-14.py", "build-corecrypto-14.py --namespace", "component:ArmDTPlatform", "component:ArmCpu", "build-libpthread-kernel.py", "component:RamBlock", "component:AppleKeyStoreState", "component:SoftwareAES"]
+
+[device_tree]
+source = "device:dts/yupei.dts"
+include_dirs = ["soc:dts"]
+
+[firmware]
+config = "yupei"
+dsc = "Platforms/Xiaomi/yupeiPkg/yupei.dsc"
+fd = "Build/yupeiPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
+submodules = [
+  "Common/Mu",
+  "Common/Mu_OEM_Sample",
+  "Silicium-ACPI",
+  "Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl",
+]
+patches = [
+  "Resources/MuPatches/AsmMacroLib.patch",
+  "Resources/MuPatches/Auth-Service.patch",
+  "Resources/MuPatches/Boot-Manager.patch",
+  # Masks interrupts that have no registered handler (IPCC INTID 0x105 among them). The sheng
+  # platform notes make this mandatory: without it the firmware takes a spurious interrupt and
+  # dies before DXE. SM8735 uses the same IPCC block.
+  "Resources/MuPatches/Gic-Spurious.patch",
+  "Resources/MuPatches/Timer.patch",
+  "Resources/MuPatches/Usb-Bus.patch",
+]
+packages = [
+  "{uefi}",
+  "{uefi}/Platforms/Xiaomi",
+  "{tree}/package",
+  "{tree}/drivers/DarwinBoot",
+  "{edk2}",
+  "{uefi}/Common/Mu",
+  "{uefi}/Common/Mu_OEM_Sample",
+  "{uefi}/Silicon/Qualcomm",
+  "{uefi}/Silicon/Silicium",
+  "{uefi}/Silicium-ACPI",
+  "{uefi}/Silicium-ACPI/Silicon/Qualcomm",
+]
+
+[firmware.defines]
+ENABLE_SECUREBOOT = "0"
+DEVICE_MODEL = "yupei"
+MEMORY_PROTECTION = "TRUE"
+SHIP_MODE = "FALSE"
+BUILDID_STRING = "yupei-bringup"
+
+[payload]
+title = "yupei first boot: XNU text console"
+loader = "firmware"
+dram_size = "0x100000000"  # inferred for the 8 GB unit; must equal dts memory size
+kernel_args = ["-v", "debug=0x14e", "cpus=1", "keepsyms=1", "vc-text=1", "timebase-hz=24000000", "use_contiguous_hint=0"]
+
+[payload.adt]
+unique_chip_id = "required"
+
+[adt.defaults.u32]
+sleep-disabled = 1
+vmm-present = 1
+
+[bootimg.image]
+# Pad 8 RAM-only Linux images were booted with header v2 (China unit). Global unit untested.
+header_version = 2
+kernel_compression = "none"
+pagesize = 4096

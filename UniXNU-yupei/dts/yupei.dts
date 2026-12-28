@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+// Xiaomi Pad 8 (yupei, 25097RP43G, 8 GB). DRAFT derived from the Meizu 22 SM8735 port: not for boot.
+/dts-v1/;
+/include/ "sm8735.dtsi"
+
+/ {
+	model = "Xiaomi Pad 8";
+	compatible = "xiaomi,yupei", "qcom,sm8735";
+	#address-cells = <2>;
+	#size-cells = <2>;
+	aliases { serial0 = &uart; };
+
+	// [inferred] first 4 GiB of the 8 GB unit's high window; replace with measured /proc/iomem.
+	memory@8c0000000 { device_type = "memory"; reg = <0x8 0xc0000000 0x1 0x0>; };
+
+	reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+		// [yupei Linux] 3200x2136, stride 12800
+		splash_region: framebuffer@fc800000 {
+			label = "cont_splash_region";
+			reg = <0 0xfc800000 0 0x2b00000>;
+			no-map;
+		};
+	};
+};
+
+// Stage 1: CPU + GOP text console only. Everything else stays off until it is measured.
+&gpu { status = "disabled"; };
+&gmu { status = "disabled"; };
+&gpu_smmu { status = "disabled"; };
+&uart { status = "disabled"; };

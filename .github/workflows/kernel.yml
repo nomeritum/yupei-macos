@@ -1,0 +1,45 @@
+name: kernel
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: macos-26
+    timeout-minutes: 120
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: device}
+      - uses: actions/checkout@v4
+        with: {repository: UniXNU/UniXNU, ref: 32f40716dffe7b051b6412dc8330e80bb00a63ca, path: UniXNU}
+      - uses: actions/checkout@v4
+        with: {repository: MEIZU-22-SM8735-Development/UniXNU-SM8735-common, ref: 6d0c68f27e2e44446f21a62b569a164354c3233f, path: UniXNU-SM8735-common}
+      - name: Select Xcode 26.6
+        run: |
+          X=/Applications/Xcode_26.6.app/Contents/Developer
+          [ -d "$X" ] || { ls /Applications | grep -i xcode; exit 1; }
+          echo "DEVELOPER_DIR=$X" >> "$GITHUB_ENV"
+          DEVELOPER_DIR=$X xcodebuild -version
+          DEVELOPER_DIR=$X xcrun --find ld-classic
+      - name: Tools
+        run: |
+          brew install dtc llvm lld cmake mtools ninja bison pkgconf unifdef zstd openssl@3 blacktop/tap/ipsw
+          echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
+      - name: Build kernel
+        run: |
+          mv device/UniXNU-yupei UniXNU-yupei
+          cd UniXNU
+          ./unixnu defconfig yupei_macos_defconfig -D ../UniXNU-yupei
+          ./unixnu fetch -D ../UniXNU-yupei
+          ./unixnu build kernel -D ../UniXNU-yupei --skip-prelink
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yupei-kernel
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            UniXNU/out/yupei/**/logs/**
+            UniXNU/out/yupei/**/kernel/kernel.*

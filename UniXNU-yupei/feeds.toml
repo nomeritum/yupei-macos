@@ -1,0 +1,4 @@
+[[source]]
+name = "sm8735"
+kind = "soc"
+local = "../UniXNU-SM8735-common"
