@@ -33,7 +33,11 @@ jobs:
           cd UniXNU
           ./unixnu defconfig yupei_macos_defconfig -D ../UniXNU-yupei
           ./unixnu fetch -D ../UniXNU-yupei
-          ./unixnu build kernel -D ../UniXNU-yupei --skip-prelink
+          ./unixnu build kernel -D ../UniXNU-yupei
+          # The linked collection holds Apple code: report on it, never upload it.
+          K=$(find out/yupei -path '*/kernel/kernel.macho' | head -1)
+          ls -l "$K"; shasum -a 256 "$K"; otool -hv "$K" | tail -2
+          otool -l "$K" | grep -c LC_FILESET_ENTRY || true
       - name: Show errors
         if: failure()
         run: |
@@ -42,12 +46,14 @@ jobs:
             grep -nE "error:|Undefined symbols|\\*\\*\\* |Traceback|Error:|requires|not found" "$f" | cut -c1-400 | head -60
             tail -60 "$f" | cut -c1-400
           done
+      - name: Prelink report
+        if: always()
+        run: python3 device/tools/prelink_report.py || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: yupei-kernel
+          name: yupei-build-logs
           if-no-files-found: warn
           retention-days: 14
           path: |
-            UniXNU/out/yupei/**/logs/**
-            UniXNU/out/yupei/**/kernel/kernel.*
+            UniXNU/out/yupei/**/logs/*.log
