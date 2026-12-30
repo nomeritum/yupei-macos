@@ -3,11 +3,13 @@
 81200000 100000 cpucp_mem
 81a00000 40000 xbl_dtlog_mem
 81c00000 60000 aop_image_mem
+81c60000 20000 aop_cmd_db_mem
 81c80000 20000 aop_config_mem
 81ca0000 40000 tme_crash_dump_mem
 81ce0000 4000 tme_log_mem
 81ce4000 10000 uefi_log_mem
 81cf4000 1000 chipinfo_mem
+81d00000 200000 smem_mem
 82200000 180000 cpucp_scandump_mem
 82380000 20000 adsp_mhi_mem
 823a0000 40000 soccp_sdi_mem
@@ -16,6 +18,7 @@
 825a0000 60000 hyp_mem_db
 82600000 100000 global_sync_mem
 82700000 100000 tz_stat_mem
+82800000 2000000 qdss_apps_mem
 84a00000 3700000 dsm_partition_1_mem
 88100000 cd00000 mpss_mem
 94e00000 80000 q6_mpss_dtb_mem
