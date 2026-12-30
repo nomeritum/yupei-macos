@@ -1,0 +1,5 @@
+# Pad 8 XNU patches, applied last.
+# From the Meizu 22 SM8735 port: the macOS link binds AMFI stack checks to this symbol.
+kernel-stack-shift.patch
+# Keeps the interrupt mask across the early corecrypto start (same port).
+early-corecrypto-interrupt-state.patch
