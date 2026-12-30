@@ -16,6 +16,8 @@ jobs:
         with: {repository: UniXNU/UniXNU, ref: 32f40716dffe7b051b6412dc8330e80bb00a63ca, path: UniXNU}
       - uses: actions/checkout@v4
         with: {repository: MEIZU-22-SM8735-Development/UniXNU-SM8735-common, ref: 6d0c68f27e2e44446f21a62b569a164354c3233f, path: UniXNU-SM8735-common}
+      - uses: actions/checkout@v4
+        with: {repository: UniXNU/uefi-sheng, ref: b303410c8e401fc9419ae65a024356ed09a438ef, path: uefi-sheng}
       - name: Select Xcode 26.6
         run: |
           X=/Applications/Xcode_26.6.app/Contents/Developer
@@ -39,7 +41,7 @@ jobs:
           ls -l "$K"; shasum -a 256 "$K"; otool -hv "$K" | tail -2
           otool -l "$K" | grep -c LC_FILESET_ENTRY || true
           # Assembly check only. The random identity is thrown away with the runner.
-          ./unixnu build payload -D ../UniXNU-yupei --unique-chip-id "$(openssl rand -hex 7)1"
+          ./unixnu build payload -D ../UniXNU-yupei --uefi "$PWD/../uefi-sheng" --unique-chip-id "$(openssl rand -hex 7)1"
       - name: Show errors
         if: failure()
         run: |
