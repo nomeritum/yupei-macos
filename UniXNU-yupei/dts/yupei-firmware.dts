@@ -4,7 +4,7 @@
 /dts-v1/;
 / {
 	model = "Xiaomi Pad 8 firmware";
-	compatible = "xiaomi,yupei-firmware", "qcom,sm8735";
+	compatible = "xiaomi,yupei", "qcom,sm8735";
 	#address-cells = <2>;
 	#size-cells = <2>;
 	memory {
@@ -26,6 +26,11 @@
 		      <0x0 0xff300000 0x0 0x500000>,
 		      <0x0 0xffe00000 0x0 0x200000>,
 		      <0x8 0xc0000000 0x1 0x0>;
+	};
+	// The hypervisor adds "always-on" to this node at boot, so it has to exist.
+	timer {
+		compatible = "arm,armv8-timer";
+		interrupts = <1 13 8>, <1 14 8>, <1 11 8>, <1 12 8>;
 	};
 	reserved-memory {
 		#address-cells = <2>;

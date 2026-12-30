@@ -1,0 +1,31 @@
+name: boot-dtb
+# Reads dtbo and the base device tree of the tablet's own stock ROM. Vendor files stay on the runner.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  boot-dtb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ROM: https://bigota.d.miui.com/OS3.0.305.0.WPZMIXM/yupei_global_images_OS3.0.305.0.WPZMIXM_20260917.0000.00_16.0_global_b6388fe9a9.tgz
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q device-tree-compiler python3-libfdt libfdt-dev
+          git clone -q --depth 1 https://android.googlesource.com/platform/system/libufdt
+          cd libufdt && git log -1 --format='libufdt %H'
+          gcc -O2 -Iinclude -Isysdeps/include -o ../ufdt_apply_overlay tests/src/ufdt_overlay_test_app.c tests/src/util.c ufdt_*.c sysdeps/libufdt_sysdeps_posix.c -Itests/src -lfdt
+      - name: Pull two images out of the stock ROM
+        run: |
+          mkdir rom && curl -fsSL --retry 3 "$ROM" | tar -xzf - -C rom --wildcards --strip-components=2 '*/images/dtbo.img' '*/images/vendor_boot.img'
+          ls -l rom
+      - name: Compare with our map
+        run: python3 tools/rom_dt.py rom stock
+      - name: Isolate the stock overlay
+        run: |
+          dtc -q -I dts -O dtb -o yupei-firmware.dtb UniXNU-yupei/dts/yupei-firmware.dts
+          python3 tools/prepare-boot-dtb-yupei.py --mainline-dtb yupei-firmware.dtb --stock-base stock/base.dtb --stock-overlay stock/overlay.dtbo --ufdt ./ufdt_apply_overlay --output prepared || { cat prepared/*.log; exit 1; }
+          ls -l prepared
