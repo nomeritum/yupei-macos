@@ -26,8 +26,10 @@
 	};
 };
 
-// Stage 1: CPU + GOP text console only. Everything else stays off until it is measured.
+// Stage 1: CPU + GOP text console only. Storage and everything else stay off: this boot must not touch UFS.
 &gpu { status = "disabled"; };
 &gmu { status = "disabled"; };
 &gpu_smmu { status = "disabled"; };
 &uart { status = "disabled"; };
+&ufshc { status = "disabled"; };
+&ufsphy { status = "disabled"; };

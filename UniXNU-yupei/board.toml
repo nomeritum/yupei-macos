@@ -68,11 +68,23 @@ BUILDID_STRING = "yupei-bringup"
 [payload]
 title = "yupei first boot: XNU text console"
 loader = "firmware"
+volume = "YUPEIESP"
+size_mib = 176  # the linked collection is 137 MiB; RAM boot only, far above a boot partition
+tools = true
+panic_screen = true  # no serial console: the screen is the only place to read a panic
 dram_size = "0x100000000"  # inferred for the 8 GB unit; must equal dts memory size
 kernel_args = ["-v", "debug=0x14e", "cpus=1", "keepsyms=1", "vc-text=1", "timebase-hz=24000000", "use_contiguous_hint=0"]
 
 [payload.adt]
 unique_chip_id = "required"
+# CPID of the macOS profile's IPSW identity (24656 decimal), read as hex.
+chip_id = "0x6050"
+# One contiguous window for XNU. 1 GiB is enough for a text console and leaves the loader room.
+owned_memory_size = "0x40000000"
+
+[adt.chosen.u32]
+embedded-panic-log-size = 1048576
+kernel-ctrr-to-be-enabled = 1
 
 [adt.defaults.u32]
 sleep-disabled = 1

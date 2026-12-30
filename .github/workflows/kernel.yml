@@ -38,6 +38,8 @@ jobs:
           K=$(find out/yupei -path '*/kernel/kernel.macho' | head -1)
           ls -l "$K"; shasum -a 256 "$K"; otool -hv "$K" | tail -2
           otool -l "$K" | grep -c LC_FILESET_ENTRY || true
+          # Assembly check only. The random identity is thrown away with the runner.
+          ./unixnu build payload -D ../UniXNU-yupei --unique-chip-id "$(openssl rand -hex 7)1"
       - name: Show errors
         if: failure()
         run: |
